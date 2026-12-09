@@ -27,7 +27,7 @@ class AuthenticationTests(TestCase):
         self.client.logout()
         response = self.client.post(reverse("accounts:login"), {"username": "member", "password": "wrong"})
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "did not match")
+        self.assertContains(response, "Please enter a correct username and password.")
 
     def test_logout_and_protected_redirect(self):
         response = self.client.get(reverse("accounts:profile"))

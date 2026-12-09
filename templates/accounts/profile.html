@@ -1,8 +1,11 @@
-{% extends "base.html" %}{% block title %}Profile | Web Shield{% endblock %}{% block content %}<section
-    class="content-card">
+{% extends "base.html" %}
+{% block title %}Profile | Web Shield{% endblock %}
+{% block content %}
+<section class="content-card">
     <div class="eyebrow">ACCOUNT</div>
     <h1>Your profile</h1>
     <p class="lede">Manage your Web Shield identity.</p>
+
     <dl class="profile-list">
         <div>
             <dt>Username</dt>
@@ -16,5 +19,10 @@
             <dt>Member since</dt>
             <dd>{{ user.date_joined|date:"F j, Y" }}</dd>
         </div>
-    </dl><a class="secondary-button" href="{% url 'accounts:password_change' %}">Change password</a>
-</section>{% endblock %}
+    </dl>
+
+    <a class="secondary-button" href="{% url 'accounts:password_change' %}">
+        Change password
+    </a>
+</section>
+{% endblock %}
