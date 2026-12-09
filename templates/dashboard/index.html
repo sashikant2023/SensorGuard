@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Web Shield{% endblock %}
+{% block page_heading %}Dashboard{% endblock %}
+
+{% block content %}
+<section class="mb-8">
+    <div>
+        <h2 class="text-2xl font-semibold tracking-tight text-white">Security posture</h2>
+        <p class="mt-2 text-sm text-slate-400">Requirements, test execution, and detection results.</p>
+    </div>
+</section>
+
+<section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Dashboard summary">
+    <div class="metric-card"><p class="metric-label">Requirements</p><p class="metric-value">—</p><p class="metric-note">No requirements recorded</p></div>
+    <div class="metric-card"><p class="metric-label">Test cases</p><p class="metric-value">—</p><p class="metric-note">No test cases recorded</p></div>
+    <div class="metric-card"><p class="metric-label">Baseline findings</p><p class="metric-value">—</p><p class="metric-note">No findings recorded</p></div>
+    <div class="metric-card"><p class="metric-label">Secured findings</p><p class="metric-value">—</p><p class="metric-note">No findings recorded</p></div>
+</section>
+
+<section class="mt-6 grid gap-6 xl:grid-cols-[1.4fr_1fr]">
+    <div class="panel min-h-[330px]">
+        <div class="panel-heading"><div><h3 class="panel-title">Baseline vs secured</h3><p class="panel-subtitle">Comparison of findings by test execution.</p></div></div>
+        <div class="empty-state"><p class="font-medium text-slate-300">No execution data</p><p class="mt-1 max-w-sm text-center text-sm text-slate-500">Complete a security test to see the comparison.</p></div>
+    </div>
+    <div class="panel min-h-[330px]">
+        <div class="panel-heading"><div><h3 class="panel-title">Recent executions</h3><p class="panel-subtitle">Latest security test activity.</p></div></div>
+        <div class="empty-state"><p class="font-medium text-slate-300">No executions recorded</p><p class="mt-1 max-w-sm text-center text-sm text-slate-500">Test execution history will appear here.</p></div>
+    </div>
+</section>
+{% endblock %}
