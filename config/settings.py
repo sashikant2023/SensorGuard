@@ -23,6 +23,9 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "dashboard",
+    "requirements",
+    "findings",
+    "testing",
 ]
 
 MIDDLEWARE = [
