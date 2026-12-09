@@ -1,6 +1,5 @@
 from django.apps import AppConfig
 
-
-class TestingConfig(AppConfig):
+class CoreConfig(AppConfig):
     default_auto_field = "django.db.models.BigAutoField"
-    name = "testing"
+    name = "apps.core"

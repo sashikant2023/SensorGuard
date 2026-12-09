@@ -1,6 +1,5 @@
 from django.apps import AppConfig
 
-
-class FindingsConfig(AppConfig):
+class AccountsConfig(AppConfig):
     default_auto_field = "django.db.models.BigAutoField"
-    name = "findings"
+    name = "apps.accounts"

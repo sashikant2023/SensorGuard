@@ -7,4 +7,6 @@ staticfiles/
 media/
 *.log
 *.egg-info/
+node_modules/
+docs/
 README.md
