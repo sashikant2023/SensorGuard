@@ -1,12 +1,18 @@
-.venv/
+# Python
 __pycache__/
 *.py[cod]
-*.sqlite3
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+
+# Environment & secrets
 .env
+*.sqlite3
+
+# Generated data & outputs
+data/
+outputs/
 staticfiles/
-media/
 *.log
-*.egg-info/
-node_modules/
-docs/
-README.md
