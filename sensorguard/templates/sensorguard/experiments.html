@@ -4,24 +4,24 @@
 {% block content %}
 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
   <div>
-    <h1 class="text-2xl font-bold text-white">Evaluation &amp; Experiments</h1>
-    <p class="text-sm text-slate-400">Strict reading-by-reading scoring (no point adjustment) across R1–R5, Combined (C), and Baseline (B).</p>
+    <h1 class="page-title">Evaluation &amp; Experiments</h1>
+    <p class="text-sm muted">Strict reading-by-reading scoring across R1-R5, Combined (C), and Baseline (B).</p>
   </div>
 
   <a href="{% url 'export_results_csv' %}{% if selected_run %}?run_id={{ selected_run.run_id }}{% endif %}"
-     class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sm text-slate-200 transition">
+     class="btn-secondary px-4 py-2 text-sm transition">
     Export Metrics CSV
   </a>
 </div>
 
 <!-- Evaluation Trigger Form -->
-<section class="rounded-xl border border-slate-800 bg-slate-900/80 p-5 mb-6">
+<section class="panel p-5 mb-6">
   <form method="post" action="{% url 'experiments' %}" class="flex flex-wrap items-end gap-4">
     {% csrf_token %}
     <div>
-      <label for="eval-run-id" class="block text-xs uppercase tracking-wider text-slate-400 mb-1">Dataset Run</label>
+      <label for="eval-run-id" class="block text-xs uppercase tracking-wider muted mb-1">Dataset Run</label>
       <select id="eval-run-id" name="run_id"
-              class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100">
+              class="app-select px-3 py-2 text-sm">
         {% for r in runs %}
           <option value="{{ r.run_id }}" {% if selected_run and r.run_id == selected_run.run_id %}selected{% endif %}>
             {{ r.run_id }} (seed={{ r.seed }}, {{ r.duration_s }}s)
@@ -31,9 +31,9 @@
     </div>
 
     <div>
-      <label for="eval-check-name" class="block text-xs uppercase tracking-wider text-slate-400 mb-1">Check / Rule</label>
+      <label for="eval-check-name" class="block text-xs uppercase tracking-wider muted mb-1">Check / Rule</label>
       <select id="eval-check-name" name="check_name"
-              class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100">
+              class="app-select px-3 py-2 text-sm">
         {% for c in check_choices %}
           <option value="{{ c }}">{{ c }}</option>
         {% endfor %}
@@ -41,24 +41,24 @@
     </div>
 
     <button type="submit" {% if not runs %}disabled{% endif %}
-            class="px-4 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 text-white text-sm font-medium transition">
+            class="btn-primary px-4 py-2 disabled:opacity-50 text-sm font-medium transition">
       Run Evaluation
     </button>
   </form>
 </section>
 
 <!-- Chart Comparison -->
-<section class="rounded-xl border border-slate-800 bg-slate-900/80 p-5 mb-6">
-  <h2 class="text-base font-semibold text-white mb-4">Precision, Recall &amp; F1 Comparison</h2>
+<section class="panel p-5 mb-6">
+  <h2 class="section-title mb-4">Precision, Recall &amp; F1 Comparison</h2>
   <div class="h-72">
     <canvas id="metricsChart"></canvas>
   </div>
 </section>
 
 <!-- Results Table -->
-<section class="rounded-xl border border-slate-800 bg-slate-900/80 overflow-x-auto">
-  <table class="min-w-full divide-y divide-slate-800 text-sm">
-    <thead class="bg-slate-900 text-xs uppercase text-slate-400">
+<section class="panel overflow-x-auto">
+  <table class="min-w-full text-sm">
+    <thead class="table-head text-xs uppercase">
       <tr>
         <th class="px-3 py-3 text-left">Run</th>
         <th class="px-3 py-3 text-left">Check</th>
@@ -75,26 +75,17 @@
         <th class="px-3 py-3 text-right">ms/reading</th>
       </tr>
     </thead>
-    <tbody class="divide-y divide-slate-800/80 tabular-nums text-xs">
+    <tbody class="tabular-nums text-xs">
       {% for res in results %}
-        <tr class="hover:bg-slate-800/40">
-          <td class="px-3 py-3 text-slate-300">{{ res.run.run_id }}</td>
-          <td class="px-3 py-3 font-semibold text-cyan-300">{{ res.check_name }}</td>
-          <td class="px-3 py-3 text-right text-emerald-300">{{ res.tp }}</td>
-          <td class="px-3 py-3 text-right text-rose-300">{{ res.fp }}</td>
-          <td class="px-3 py-3 text-right text-amber-300">{{ res.fn }}</td>
-          <td class="px-3 py-3 text-right text-slate-400">{{ res.tn }}</td>
-          <td class="px-3 py-3 text-right text-white">{{ res.precision|floatformat:4 }}</td>
-          <td class="px-3 py-3 text-right text-white">{{ res.recall|floatformat:4 }}</td>
-          <td class="px-3 py-3 text-right text-slate-300">{{ res.false_alarm_rate|floatformat:5 }}</td>
-          <td class="px-3 py-3 text-right text-cyan-300">{{ res.f1_score|floatformat:4 }}</td>
-          <td class="px-3 py-3 text-right text-slate-300">{{ res.mean_delay_s|default_if_none:"—" }}</td>
-          <td class="px-3 py-3 text-right text-slate-300">{{ res.event_detection_rate|floatformat:3 }}</td>
-          <td class="px-3 py-3 text-right text-slate-400">{{ res.processing_ms_per_reading|floatformat:4 }}</td>
+        <tr class="table-row">
+          <td class="px-3 py-3 text-slate-600">{{ res.run.run_id }}</td>
+          <td class="px-3 py-3 font-semibold text-teal-700">{{ res.check_name }}</td>
+          <td class="px-3 py-3 text-right text-emerald-700">{{ res.tp }}</td><td class="px-3 py-3 text-right text-rose-700">{{ res.fp }}</td><td class="px-3 py-3 text-right text-amber-700">{{ res.fn }}</td><td class="px-3 py-3 text-right muted">{{ res.tn }}</td>
+          <td class="px-3 py-3 text-right text-slate-800">{{ res.precision|floatformat:4 }}</td><td class="px-3 py-3 text-right text-slate-800">{{ res.recall|floatformat:4 }}</td><td class="px-3 py-3 text-right text-slate-600">{{ res.false_alarm_rate|floatformat:5 }}</td><td class="px-3 py-3 text-right text-teal-700">{{ res.f1_score|floatformat:4 }}</td><td class="px-3 py-3 text-right text-slate-600">{{ res.mean_delay_s|default_if_none:"—" }}</td><td class="px-3 py-3 text-right text-slate-600">{{ res.event_detection_rate|floatformat:3 }}</td><td class="px-3 py-3 text-right muted">{{ res.processing_ms_per_reading|floatformat:4 }}</td>
         </tr>
       {% empty %}
         <tr>
-          <td colspan="13" class="px-4 py-8 text-center font-sans text-slate-400">No evaluation results recorded yet.</td>
+          <td colspan="13" class="px-4 py-8 text-center muted">No evaluation results recorded yet.</td>
         </tr>
       {% endfor %}
     </tbody>
@@ -112,19 +103,19 @@
       data: {
         labels: CHART_DATA.labels,
         datasets: [
-          { label: "Precision", data: CHART_DATA.precision, backgroundColor: "rgba(34, 211, 238, 0.75)" },
-          { label: "Recall", data: CHART_DATA.recall, backgroundColor: "rgba(52, 211, 153, 0.75)" },
-          { label: "F1 Score", data: CHART_DATA.f1, backgroundColor: "rgba(167, 139, 250, 0.75)" },
+          { label: "Precision", data: CHART_DATA.precision, backgroundColor: "rgba(15, 118, 110, 0.72)" },
+          { label: "Recall", data: CHART_DATA.recall, backgroundColor: "rgba(22, 101, 52, 0.68)" },
+          { label: "F1 Score", data: CHART_DATA.f1, backgroundColor: "rgba(180, 83, 9, 0.68)" },
         ],
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
         scales: {
-          x: { ticks: { color: "#cbd5e1" }, grid: { color: "rgba(148,163,184,0.08)" } },
-          y: { min: 0, max: 1, ticks: { color: "#cbd5e1" }, grid: { color: "rgba(148,163,184,0.08)" } },
+          x: { ticks: { color: "#64748b" }, grid: { color: "#e2e8f0" }, title: { display: true, text: "Check" } },
+          y: { min: 0, max: 1, ticks: { color: "#64748b" }, grid: { color: "#e2e8f0" }, title: { display: true, text: "Score" } },
         },
-        plugins: { legend: { labels: { color: "#cbd5e1" } } },
+        plugins: { legend: { labels: { color: "#475569" } } },
       },
     });
   }

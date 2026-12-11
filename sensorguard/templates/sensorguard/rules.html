@@ -4,13 +4,13 @@
 {% block content %}
 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
   <div>
-    <h1 class="text-2xl font-bold text-white">Detection Rules Configuration</h1>
-    <p class="text-sm text-slate-400">Adjust thresholds, windows, and enabled flags persisted in the database.</p>
+    <h1 class="page-title">Detection Rules Configuration</h1>
+    <p class="text-sm muted">Adjust thresholds, windows, and enabled flags persisted in the database.</p>
   </div>
   <form method="post" action="{% url 'rules_reset' %}">
     {% csrf_token %}
     <button type="submit"
-            class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sm text-slate-200 transition">
+            class="btn-secondary px-3.5 py-2 text-sm transition">
       Reset to Defaults
     </button>
   </form>
@@ -18,9 +18,9 @@
 
 <form method="post" action="{% url 'rules' %}">
   {% csrf_token %}
-  <div class="rounded-xl border border-slate-800 bg-slate-900/80 overflow-x-auto">
-    <table class="min-w-full divide-y divide-slate-800 text-sm">
-      <thead class="bg-slate-900 text-xs uppercase text-slate-400">
+  <div class="panel overflow-x-auto">
+    <table class="min-w-full text-sm">
+      <thead class="table-head text-xs uppercase">
         <tr>
           <th class="px-4 py-3 text-left">Code</th>
           <th class="px-4 py-3 text-left">Name &amp; Description</th>
@@ -31,34 +31,34 @@
           <th class="px-4 py-3 text-center">Enabled</th>
         </tr>
       </thead>
-      <tbody class="divide-y divide-slate-800/80">
+      <tbody>
         {% for rule in rules %}
-          <tr class="hover:bg-slate-800/30">
-            <td class="px-4 py-3 font-semibold text-cyan-300">{{ rule.code }}</td>
+          <tr class="table-row">
+            <td class="px-4 py-3 font-semibold text-teal-700">{{ rule.code }}</td>
             <td class="px-4 py-3">
-              <div class="font-medium text-white">{{ rule.name }}</div>
-              <div class="text-xs text-slate-400">{{ rule.description }}</div>
+              <div class="font-medium text-slate-900">{{ rule.name }}</div>
+              <div class="text-xs muted">{{ rule.description }}</div>
             </td>
-            <td class="px-4 py-3 text-slate-300 text-xs">{{ rule.sensor.name|default:"system" }}</td>
+            <td class="px-4 py-3 text-slate-600 text-xs">{{ rule.sensor.name|default:"system" }}</td>
             <td class="px-4 py-3">
               <input type="number" step="any" name="threshold_{{ rule.code }}" value="{{ rule.threshold }}"
-                     class="w-28 bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 text-sm tabular-nums text-white" />
+                     class="app-input w-28 px-2.5 py-1.5 text-sm tabular-nums" />
             </td>
             <td class="px-4 py-3">
               {% if rule.secondary_threshold is not None %}
                 <input type="number" step="any" name="secondary_{{ rule.code }}" value="{{ rule.secondary_threshold }}"
-                       class="w-28 bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 text-sm tabular-nums text-white" />
+                       class="app-input w-28 px-2.5 py-1.5 text-sm tabular-nums" />
               {% else %}
-                <span class="text-xs text-slate-500">—</span>
+                <span class="text-xs muted">—</span>
               {% endif %}
             </td>
             <td class="px-4 py-3">
               <input type="number" min="1" step="1" name="window_{{ rule.code }}" value="{{ rule.window_s }}"
-                     class="w-20 bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 text-sm tabular-nums text-white" />
+                     class="app-input w-20 px-2.5 py-1.5 text-sm tabular-nums" />
             </td>
             <td class="px-4 py-3 text-center">
               <input type="checkbox" name="enabled_{{ rule.code }}" {% if rule.enabled %}checked{% endif %}
-                     class="h-4 w-4 rounded border-slate-600 bg-slate-950 text-cyan-500" />
+                     class="h-4 w-4 rounded border-slate-300 text-teal-700" />
             </td>
           </tr>
         {% endfor %}
@@ -68,7 +68,7 @@
 
   <div class="mt-4 flex justify-end">
     <button type="submit"
-            class="px-5 py-2.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-medium transition">
+            class="btn-primary px-5 py-2.5 text-sm font-medium transition">
       Save Rule Configuration
     </button>
   </div>

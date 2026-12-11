@@ -1,0 +1,27 @@
+.app-shell { background:#F8FAFC; color:#0F172A; }
+.app-header { background:#fff; border-bottom:1px solid #E2E8F0; box-shadow:0 1px 2px rgba(15,23,42,.03); }
+.brand-mark { width:34px; height:34px; display:grid; place-items:center; border:1px solid #99F6E4; border-radius:6px; background:#F0FDFA; color:#0F766E; font-size:13px; font-weight:700; }
+.nav-link { display:inline-flex; align-items:center; padding:.5rem .75rem; border-bottom:2px solid transparent; color:#64748B; font-size:.875rem; font-weight:500; transition:color .15s, border-color .15s, background .15s; }
+.nav-link:hover { color:#0F172A; background:#F8FAFC; }
+.nav-link.active { color:#0F766E; border-bottom-color:#0F766E; }
+.panel { background:#fff; border:1px solid #E2E8F0; border-radius:8px; box-shadow:0 1px 2px rgba(15,23,42,.03); }
+.section-title { color:#0F172A; font-size:1rem; font-weight:600; }
+.page-title { color:#0F172A; font-size:1.5rem; font-weight:700; }
+.muted { color:#64748B; }
+.control, .app-select, .app-input { background:#fff; border:1px solid #CBD5E1; border-radius:6px; color:#1E293B; }
+.control:focus, .app-select:focus, .app-input:focus { outline:2px solid #99F6E4; outline-offset:1px; border-color:#0F766E; }
+.btn-primary { background:#0F766E; color:#fff; border:1px solid #0F766E; border-radius:6px; }
+.btn-primary:hover { background:#115E59; }
+.btn-secondary { background:#fff; color:#334155; border:1px solid #CBD5E1; border-radius:6px; }
+.btn-secondary:hover { background:#F8FAFC; border-color:#94A3B8; }
+.status-ok { background:#F0FDF4; color:#166534; border:1px solid #BBF7D0; }
+.status-alert { background:#FEF2F2; color:#B91C1C; border:1px solid #FECACA; }
+.alert-item { background:#FFF7F7; border:1px solid #FECACA; }
+.table-head { background:#F8FAFC; color:#64748B; }
+.table-row { border-top:1px solid #E2E8F0; }
+.table-row:hover { background:#F8FAFC; }
+.notice { padding:.75rem 1rem; border:1px solid; border-radius:6px; font-size:.875rem; }
+.notice-success { background:#F0FDF4; border-color:#BBF7D0; color:#166534; }
+.notice-error { background:#FEF2F2; border-color:#FECACA; color:#B91C1C; }
+.app-footer { border-top:1px solid #E2E8F0; }
+canvas { max-width:100%; }

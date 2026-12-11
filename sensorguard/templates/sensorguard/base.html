@@ -1,15 +1,19 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{% block title %}SensorGuard{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="{% static 'css/fonts.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/app.css' %}" />
+  <script>document.fonts && document.fonts.load("16px Poppins");</script>
   <script src="{% static 'vendor/tailwindcss.js' %}"></script>
   <script>
     tailwind.config = {
-      darkMode: "class",
       theme: {
         extend: {
           fontFamily: {
@@ -26,34 +30,32 @@
     }
   </script>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans antialiased">
-  <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+<body class="app-shell min-h-screen flex flex-col font-sans antialiased">
+  <header class="app-header sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-16 flex flex-wrap items-center justify-between gap-3 py-3">
       <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-lg bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-cyan-300 font-bold">
-          SG
-        </div>
+        <div class="brand-mark">SG</div>
         <div>
-          <span class="text-lg font-semibold tracking-tight text-white">SensorGuard</span>
-          <span class="hidden sm:inline-block ml-2 text-xs text-slate-400">Water Tank Telemetry &amp; Anomaly Detection</span>
+          <span class="text-lg font-semibold tracking-tight text-slate-900">SensorGuard</span>
+          <span class="hidden sm:inline-block ml-2 text-xs text-slate-500">Water Tank Telemetry &amp; Anomaly Detection</span>
         </div>
       </div>
 
       <nav class="flex items-center gap-1 sm:gap-2" aria-label="Main navigation">
         <a href="{% url 'live' %}"
-           class="px-3 py-2 rounded-md text-sm font-medium transition {% if active_nav == 'live' %}bg-cyan-500/20 text-cyan-300 border border-cyan-500/40{% else %}text-slate-300 hover:bg-slate-800 hover:text-white{% endif %}">
+           class="nav-link {% if active_nav == 'live' %}active{% endif %}">
           Live
         </a>
         <a href="{% url 'alerts' %}"
-           class="px-3 py-2 rounded-md text-sm font-medium transition {% if active_nav == 'alerts' %}bg-cyan-500/20 text-cyan-300 border border-cyan-500/40{% else %}text-slate-300 hover:bg-slate-800 hover:text-white{% endif %}">
+           class="nav-link {% if active_nav == 'alerts' %}active{% endif %}">
           Alerts
         </a>
         <a href="{% url 'experiments' %}"
-           class="px-3 py-2 rounded-md text-sm font-medium transition {% if active_nav == 'experiments' %}bg-cyan-500/20 text-cyan-300 border border-cyan-500/40{% else %}text-slate-300 hover:bg-slate-800 hover:text-white{% endif %}">
+           class="nav-link {% if active_nav == 'experiments' %}active{% endif %}">
           Experiments
         </a>
         <a href="{% url 'rules' %}"
-           class="px-3 py-2 rounded-md text-sm font-medium transition {% if active_nav == 'rules' %}bg-cyan-500/20 text-cyan-300 border border-cyan-500/40{% else %}text-slate-300 hover:bg-slate-800 hover:text-white{% endif %}">
+           class="nav-link {% if active_nav == 'rules' %}active{% endif %}">
           Rules
         </a>
       </nav>
@@ -64,7 +66,7 @@
     {% if messages %}
       <div class="mb-5 space-y-2">
         {% for message in messages %}
-          <div class="px-4 py-3 rounded-lg border text-sm {% if message.tags == 'error' %}bg-rose-950/60 border-rose-700 text-rose-200{% else %}bg-emerald-950/60 border-emerald-700 text-emerald-200{% endif %}">
+          <div class="notice {% if message.tags == 'error' %}notice-error{% else %}notice-success{% endif %}">
             {{ message }}
           </div>
         {% endfor %}
@@ -74,7 +76,7 @@
     {% block content %}{% endblock %}
   </main>
 
-  <footer class="border-t border-slate-800/80 py-4 text-center text-xs text-slate-500">
+  <footer class="app-footer py-4 text-center text-xs text-slate-500">
     SensorGuard &middot; 1 Hz Tank Physics &amp; Rule-Based Detection Platform
   </footer>
 
