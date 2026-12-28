@@ -34,8 +34,9 @@
     <form method="post" action="{% url 'api_generate_run' %}">
       {% csrf_token %}
       <button type="submit"
+              data-confirm="Generate the sample dataset again? The existing sample run will be replaced, including its readings and alerts."
               class="btn-primary px-3.5 py-2 text-sm font-medium transition">
-        Generate Sample Run
+        Generate / Refresh Sample Run
       </button>
     </form>
   </div>
@@ -93,6 +94,7 @@
             <input type="hidden" name="run_id" value="{{ selected_run.run_id }}" />
             <input type="hidden" name="next" value="/?run_id={{ selected_run.run_id }}" />
             <button type="submit"
+                    data-confirm="Acknowledge every open alert for this run?"
                     class="btn-secondary px-2.5 py-1.5 text-xs">
               Acknowledge All
             </button>
