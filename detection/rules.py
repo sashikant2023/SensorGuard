@@ -22,6 +22,8 @@ class RangeRule(Rule):
         rule_id: str = "R1",
         name: str = "Range Check",
     ) -> None:
+        if min_value > max_value:
+            raise ValueError("min_value must not exceed max_value.")
         super().__init__(
             rule_id=rule_id,
             name=name,
@@ -74,6 +76,8 @@ class RateOfChangeRule(Rule):
         rule_id: str = "R2",
         name: str = "Rate of Change Check",
     ) -> None:
+        if max_rate < 0:
+            raise ValueError("max_rate must be non-negative.")
         super().__init__(
             rule_id=rule_id,
             name=name,
@@ -87,7 +91,9 @@ class RateOfChangeRule(Rule):
             return None
         prev = window[-2]
         curr = window[-1]
-        dt = max(1, curr.t - prev.t)
+        dt = curr.t - prev.t
+        if dt <= 0:
+            return None
         rate = abs(float(getattr(curr, self.sensor)) - float(getattr(prev, self.sensor))) / dt
         if rate > self.threshold:
             return Alert(
@@ -121,6 +127,10 @@ class StuckValueRule(Rule):
         rule_id: str = "R3",
         name: str = "Stuck Value Check",
     ) -> None:
+        if window_s < 2:
+            raise ValueError("window_s must be at least 2 samples.")
+        if epsilon < 0:
+            raise ValueError("epsilon must be non-negative.")
         super().__init__(
             rule_id=rule_id,
             name=name,
@@ -183,6 +193,12 @@ class MassBalanceRule(Rule):
         rule_id: str = "R4",
         name: str = "Mass Balance Check",
     ) -> None:
+        if tolerance < 0:
+            raise ValueError("tolerance must be non-negative.")
+        if window_s < 1:
+            raise ValueError("window_s must be at least 1 second.")
+        if area <= 0 or dt <= 0:
+            raise ValueError("area and dt must be positive.")
         super().__init__(
             rule_id=rule_id,
             name=name,
@@ -197,13 +213,16 @@ class MassBalanceRule(Rule):
     def check(self, window: Sequence[ReadingRecord]) -> Alert | None:
         if not self.enabled or len(window) < self.window_s + 1:
             return None
-        start_rec = window[-1 - self.window_s]
-        end_rec = window[-1]
+        interval = list(window[-self.window_s - 1 :])
+        start_rec = interval[0]
+        end_rec = interval[-1]
         measured_delta = end_rec.level - start_rec.level
-        step_slice = window[-self.window_s :]
-        expected_delta = sum(
-            (r.inflow - r.outflow) * self.dt / self.area for r in step_slice
-        )
+        expected_delta = 0.0
+        for previous, current in zip(interval, interval[1:]):
+            elapsed = current.t - previous.t
+            if elapsed <= 0:
+                return None
+            expected_delta += (previous.inflow - previous.outflow) * elapsed * self.dt / self.area
         residual = abs(measured_delta - expected_delta)
         if residual > self.threshold:
             return Alert(
@@ -240,6 +259,8 @@ class PumpStateRule(Rule):
         rule_id: str = "R5",
         name: str = "Pump-Flow Consistency Check",
     ) -> None:
+        if epsilon < 0:
+            raise ValueError("epsilon must be non-negative.")
         super().__init__(
             rule_id=rule_id,
             name=name,

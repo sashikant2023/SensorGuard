@@ -28,6 +28,21 @@ class TankConfig:
     seed: int = 42
 
     def __post_init__(self) -> None:
+        numeric = {
+            "area": self.area,
+            "height": self.height,
+            "initial_level": self.initial_level,
+            "pump_flow": self.pump_flow,
+            "outflow_min": self.outflow_min,
+            "outflow_max": self.outflow_max,
+            "pump_on_threshold": self.pump_on_threshold,
+            "pump_off_threshold": self.pump_off_threshold,
+            "level_noise_std": self.level_noise_std,
+            "flow_noise_std": self.flow_noise_std,
+            "dt": self.dt,
+        }
+        if not all(np.isfinite(value) for value in numeric.values()):
+            raise ValueError("Tank configuration values must be finite.")
         if self.area <= 0:
             raise ValueError("Tank cross-section area must be positive.")
         if self.height <= 0:
@@ -36,6 +51,10 @@ class TankConfig:
             raise ValueError("Simulation duration_s must be positive.")
         if self.dt <= 0:
             raise ValueError("Simulation dt must be positive.")
+        if self.initial_level < 0 or self.initial_level > self.height:
+            raise ValueError("initial_level must be within the tank height.")
+        if self.pump_flow < 0 or self.level_noise_std < 0 or self.flow_noise_std < 0:
+            raise ValueError("Flow and noise standard deviations must be non-negative.")
         if self.outflow_min < 0 or self.outflow_max < self.outflow_min:
             raise ValueError("Invalid outflow range.")
         if self.pump_on_threshold >= self.pump_off_threshold:
@@ -112,10 +131,9 @@ class TankSimulator:
             true_inflow = cfg.pump_flow if pump_state == 1 else 0.0
             true_outflow = float(outflow_profile[t])
 
-            # Volume balance update: delta_level = (inflow - outflow) * dt / area
-            delta_level = (true_inflow - true_outflow) * cfg.dt / cfg.area
-            true_level = float(np.clip(true_level + delta_level, 0.0, cfg.height))
-
+            # A reading at t describes the state and flows used for the interval
+            # [t, t + dt).  Recording before the update keeps the telemetry
+            # contract aligned with the volume-balance rule.
             measured_level = float(true_level + level_noise[t])
             measured_inflow = float(max(0.0, true_inflow + inflow_noise[t]))
             measured_outflow = float(max(0.0, true_outflow + outflow_noise[t]))
@@ -129,6 +147,10 @@ class TankSimulator:
                     pump_state=pump_state,
                 )
             )
+
+            # Volume balance update: delta_level = (inflow - outflow) * dt / area
+            delta_level = (true_inflow - true_outflow) * cfg.dt / cfg.area
+            true_level = float(np.clip(true_level + delta_level, 0.0, cfg.height))
 
         return readings
 

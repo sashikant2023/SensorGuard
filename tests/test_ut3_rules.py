@@ -103,3 +103,26 @@ def test_ut3_r5_pump_state_rule_and_disabled_flag() -> None:
     # Disabled rule returns None
     rule.enabled = False
     assert rule.check([ReadingRecord(t=4, level=1.0, inflow=0.019, outflow=0.012, pump_state=0)]) is None
+
+
+def test_ut3_t14_mass_balance_uses_actual_sample_intervals() -> None:
+    rule = MassBalanceRule(tolerance=0.001, window_s=2, area=2.0, dt=1.0)
+    # Two five-second intervals, with level change equal to the integrated
+    # net flow: (0.02 - 0.01) * 10 / 2 = 0.05 m.
+    window = [
+        ReadingRecord(t=0, level=1.00, inflow=0.02, outflow=0.01, pump_state=1),
+        ReadingRecord(t=5, level=1.025, inflow=0.02, outflow=0.01, pump_state=1),
+        ReadingRecord(t=10, level=1.05, inflow=0.02, outflow=0.01, pump_state=1),
+    ]
+    assert rule.check(window) is None
+
+
+def test_ut3_t14_rule_configuration_rejects_invalid_thresholds() -> None:
+    import pytest
+
+    with pytest.raises(ValueError):
+        RangeRule(min_value=2.0, max_value=0.0)
+    with pytest.raises(ValueError):
+        RateOfChangeRule(max_rate=-1.0)
+    with pytest.raises(ValueError):
+        MassBalanceRule(area=0.0)
