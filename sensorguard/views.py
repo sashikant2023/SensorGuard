@@ -1,5 +1,3 @@
-"""Dashboard views and JSON API endpoints for SensorGuard."""
-
 from __future__ import annotations
 
 import csv
@@ -29,7 +27,6 @@ def _get_selected_run(request: HttpRequest) -> Run | None:
 
 
 def _build_live_payload(run: Run, end_t: int | None = None) -> dict[str, Any]:
-    """Assemble latest sensor values, 10-minute chart series, and active alerts."""
     max_row = Reading.objects.filter(run=run).order_by("-t").values_list("t", flat=True).first()
     if max_row is None:
         return {
@@ -120,7 +117,6 @@ def _build_live_payload(run: Run, end_t: int | None = None) -> dict[str, Any]:
 
 @require_GET
 def live_dashboard(request: HttpRequest) -> HttpResponse:
-    """Live monitoring page with sensor cards, 10-min chart, and active alerts."""
     seed_default_sensors_and_rules()
     runs = list(Run.objects.order_by("-created_at", "-id"))
     selected_run = _get_selected_run(request)
@@ -140,7 +136,6 @@ def live_dashboard(request: HttpRequest) -> HttpResponse:
 
 @require_GET
 def api_live_state(request: HttpRequest) -> JsonResponse:
-    """JSON polling endpoint (~2 s) for Live dashboard."""
     run = _get_selected_run(request)
     if run is None:
         return JsonResponse({"error": "No simulation run available."}, status=404)
@@ -151,8 +146,7 @@ def api_live_state(request: HttpRequest) -> JsonResponse:
 
 @require_POST
 def api_generate_sample_run(request: HttpRequest) -> HttpResponse:
-    """Generate and ingest a default 1-hour sample run with anomalies."""
-    run_id = f"sample_run_{int(timezone.now().timestamp())}"
+    run_id = "sample_run"
     run = ingest_dataset(
         run_id=run_id,
         generate=True,
@@ -168,7 +162,6 @@ def api_generate_sample_run(request: HttpRequest) -> HttpResponse:
 
 @require_POST
 def api_acknowledge_alert(request: HttpRequest, alert_id: int) -> HttpResponse:
-    """Acknowledge an alert via JSON fetch or standard form POST."""
     alert = get_object_or_404(Alert, pk=alert_id)
     alert.acknowledged = True
     alert.acknowledged_at = timezone.now()
@@ -183,7 +176,6 @@ def api_acknowledge_alert(request: HttpRequest, alert_id: int) -> HttpResponse:
 
 @require_POST
 def api_acknowledge_all_alerts(request: HttpRequest) -> HttpResponse:
-    """Acknowledge all open alerts for a run."""
     run_id = request.POST.get("run_id")
     qs = Alert.objects.filter(acknowledged=False)
     if run_id:
@@ -200,7 +192,6 @@ def api_acknowledge_all_alerts(request: HttpRequest) -> HttpResponse:
 
 @require_GET
 def alerts_view(request: HttpRequest) -> HttpResponse:
-    """Alert history and acknowledgement page."""
     seed_default_sensors_and_rules()
     runs = list(Run.objects.order_by("-created_at", "-id"))
     rules = list(Rule.objects.order_by("code"))
@@ -219,6 +210,12 @@ def alerts_view(request: HttpRequest) -> HttpResponse:
     elif status_filter == "acknowledged":
         qs = qs.filter(acknowledged=True)
 
+    count_qs = Alert.objects.all()
+    if run_filter:
+        count_qs = count_qs.filter(run__run_id=run_filter)
+    if rule_filter:
+        count_qs = count_qs.filter(rule__code=rule_filter)
+
     return render(
         request,
         "sensorguard/alerts.html",
@@ -231,12 +228,13 @@ def alerts_view(request: HttpRequest) -> HttpResponse:
             "run_filter": run_filter,
             "rule_filter": rule_filter,
             "status_filter": status_filter,
+            "open_count": count_qs.filter(acknowledged=False).count(),
+            "acknowledged_count": count_qs.filter(acknowledged=True).count(),
         },
     )
 
 
 def rules_view(request: HttpRequest) -> HttpResponse:
-    """View and edit detection rule thresholds and enabled flags."""
     seed_default_sensors_and_rules()
     rules = list(Rule.objects.select_related("sensor").order_by("code"))
 
@@ -275,7 +273,6 @@ def rules_view(request: HttpRequest) -> HttpResponse:
 
 @require_POST
 def rules_reset_view(request: HttpRequest) -> HttpResponse:
-    """Reset all rules in DB back to their default thresholds and enabled=True."""
     seed_default_sensors_and_rules()
     for rule in Rule.objects.all():
         rule.reset_to_default()
@@ -284,7 +281,6 @@ def rules_reset_view(request: HttpRequest) -> HttpResponse:
 
 
 def experiments_view(request: HttpRequest) -> HttpResponse:
-    """Select run/check, trigger evaluation, view results table & chart."""
     seed_default_sensors_and_rules()
     runs = list(Run.objects.order_by("-created_at", "-id"))
     selected_run = _get_selected_run(request)
@@ -337,7 +333,6 @@ def experiments_view(request: HttpRequest) -> HttpResponse:
 
 @require_GET
 def export_results_csv(request: HttpRequest) -> HttpResponse:
-    """Export Result table rows as downloadable CSV."""
     run_id = request.GET.get("run_id")
     qs = Result.objects.select_related("run").order_by("-created_at", "check_name")
     if run_id:
