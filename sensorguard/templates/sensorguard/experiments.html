@@ -16,7 +16,7 @@
 
 <!-- Evaluation Trigger Form -->
 <section class="panel p-5 mb-6">
-  <form method="post" action="{% url 'experiments' %}" class="flex flex-wrap items-end gap-4">
+  <form method="post" action="{% url 'experiments' %}" class="flex flex-wrap items-end gap-4" data-confirm="Run this evaluation now? Existing results for the selected check are not deleted.">
     {% csrf_token %}
     <div>
       <label for="eval-run-id" class="block text-xs uppercase tracking-wider muted mb-1">Dataset Run</label>
