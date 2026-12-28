@@ -10,13 +10,14 @@
   <form method="post" action="{% url 'rules_reset' %}">
     {% csrf_token %}
     <button type="submit"
+            data-confirm="Reset every detection rule to its default settings?"
             class="btn-secondary px-3.5 py-2 text-sm transition">
       Reset to Defaults
     </button>
   </form>
 </div>
 
-<form method="post" action="{% url 'rules' %}">
+<form method="post" action="{% url 'rules' %}" data-confirm="Save these detection rule changes? Existing evaluations use the updated settings.">
   {% csrf_token %}
   <div class="panel overflow-x-auto">
     <table class="min-w-full text-sm">
